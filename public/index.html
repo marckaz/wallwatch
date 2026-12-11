@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallwatch — order book walls</title>
+<meta name="claude:search" content="A live order-book trading tool that finds the biggest resting orders (liquidity walls) for stocks and crypto. Shows a Bookmap-style liquidity heatmap, a zoomable price ladder, wall-to-wall trade setups and paper trades. Dark trading-terminal look.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">WALLWATCH<span>order-book liquidity walls</span></div>
+  <label>Market <input id="symbol" list="pairs" spellcheck="false" autocomplete="off" title="Type any Kraken pair, e.g. PEPE or SUI/USD"><datalist id="pairs"></datalist></label>
+  <label>Group <select id="group"></select></label>
+  <label>Range
+    <select id="range">
+      <option value="0.25">±0.25%</option>
+      <option value="0.5">±0.5%</option>
+      <option value="1">±1%</option>
+      <option value="2">±2%</option>
+      <option value="3">±3%</option>
+      <option value="5">±5%</option>
+      <option value="10">±10%</option>
+      <option value="15">±15%</option>
+      <option value="25">±25%</option>
+    </select>
+  </label>
+  <label title="A price level counts as a wall when its size is this many times the average level size in range (empty levels count as zero)">Wall ≥
+    <input id="thresh" type="range" min="2" max="12" step="0.5" value="5"><output id="threshOut">5×</output>
+  </label>
+  <label class="chk"><input id="sound" type="checkbox"> Sound</label>
+  <div class="stat"><small>Last</small><b id="last">—</b></div>
+  <div class="stat"><small>Spread</small><b id="spread">—</b></div>
+  <div class="conn" id="conn"><i></i><span>connecting</span></div>
+</header>
+<div id="notice" class="notice" hidden></div>
+
+<main>
+  <section class="panel heat">
+    <div class="ph">
+      <h2>Liquidity heatmap</h2>
+      <span class="legend"><i class="lb"></i>bids <i class="la"></i>asks <i class="lt"></i>trades · scroll to zoom</span>
+    </div>
+    <div class="heatwrap"><canvas id="heat"></canvas></div>
+  </section>
+
+  <section class="panel ladder">
+    <div class="ph"><h2>Ladder</h2>
+      <span class="lz" title="Zoom the ladder out to group more price per row and see orders further away. Scroll the ladder to move up and down.">
+        <button data-act="lz-">−</button><span id="lzLabel">1×</span><button data-act="lz+">+</button><button data-act="lc" title="Re-center on price">center</button>
+      </span></div>
+    <div id="ladderMeta" class="lmeta muted"></div>
+    <div class="lhead"><span>Bid size</span><span>Price</span><span>Ask size</span></div>
+    <div id="ladder"></div>
+  </section>
+
+  <section class="side">
+    <div class="panel">
+      <div class="ph"><h2>Book read</h2><span id="sigMeta" class="muted"></span></div>
+      <div id="signal"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Wall setups</h2><span class="muted">excl. fees</span></div>
+      <div id="setups"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Biggest resting levels</h2><span id="wallMeta" class="muted"></span></div>
+      <div id="walls"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Paper trades</h2><button class="ghost" data-act="clear">clear</button></div>
+      <div id="paper"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Wall events</h2></div>
+      <div id="log"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+<script src="stocks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
